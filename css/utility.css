@@ -193,3 +193,76 @@ a.u-paper-name:hover {
     color: #497244;
     font-weight: 600;
 }
+
+/** 概要の開閉・詳細リンク */
+button.u-summary-toggle {
+    /* skeleton.css のボタン装飾を打ち消してテキストとして表示する */
+    display: inline;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 2px;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: inherit;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    color: #55504d;
+    cursor: pointer;
+}
+button.u-summary-toggle:hover,
+button.u-summary-toggle:focus-visible {
+    color: #836450;
+    background: #e7e3df;
+    transition: 500ms;
+}
+.u-summary-icon {
+    display: inline-block;
+    margin-right: 0.3em;
+    color: #9b603b;
+    transition: transform 200ms;
+}
+.u-summary-toggle[aria-expanded="true"] .u-summary-icon {
+    transform: rotate(90deg);
+}
+.u-detail-link {
+    font-size: smaller;
+    white-space: nowrap;
+}
+ul.u-summary {
+    margin: 0.4em 0 0.8em 0;
+    padding: 0.5em 0.8em 0.5em 1.8em;
+    list-style: disc;
+    font-size: smaller;
+    color: #6b625c;
+    background: #f7f5f3;
+    border-left: 3px solid #b18c76;
+    border-radius: 2px;
+}
+ul.u-summary[hidden] {
+    display: none;
+}
+ul.u-summary li {
+    margin-bottom: 0.2em;
+}
+
+/** リンク付きバッジ */
+a.u-badge-link {
+    color: #fff;
+    text-decoration: none;
+}
+a.u-badge-link::after {
+    content: " ↗";
+    font-size: 0.85em;
+}
+
+button.u-summary-toggle:focus-visible,
+.u-detail-link:focus-visible,
+a.u-badge-link:focus-visible {
+    outline: 2px solid #9b603b;
+    outline-offset: 2px;
+}

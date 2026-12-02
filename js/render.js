@@ -9,7 +9,15 @@ function createTag(tagName, text, className) {
 }
 function appendBadges(line, badges = []) {
     for (const badge of badges) {
-        const badgeEl = createTag("span", badge.text, badge.className);
+        let badgeEl;
+        if (badge.url) {
+            const a = createTag("a", badge.text, `${badge.className} u-badge-link`);
+            a.href = badge.url;
+            badgeEl = a;
+        }
+        else {
+            badgeEl = createTag("span", badge.text, badge.className);
+        }
         line.appendChild(badgeEl);
         line.appendChild(document.createTextNode(" "));
     }
@@ -23,6 +31,45 @@ function appendPresentations(line, presentations = []) {
         }
     });
 }
+let summaryIdCounter = 0;
+function appendTitle(li, item) {
+    const summary = item.summary ?? [];
+    let summaryEl = null;
+    if (summary.length > 0) {
+        const id = `summary-${++summaryIdCounter}`;
+        const button = createTag("button", "", "u-paper-name u-summary-toggle");
+        button.type = "button";
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-controls", id);
+        const icon = createTag("span", "▸", "u-summary-icon");
+        icon.setAttribute("aria-hidden", "true");
+        button.appendChild(icon);
+        button.appendChild(document.createTextNode(item.title));
+        li.appendChild(button);
+        summaryEl = createTag("ul", "", "u-summary");
+        summaryEl.id = id;
+        summaryEl.hidden = true;
+        for (const line of summary) {
+            summaryEl.appendChild(createTag("li", line));
+        }
+        const target = summaryEl;
+        button.addEventListener("click", () => {
+            const expanded = button.getAttribute("aria-expanded") === "true";
+            button.setAttribute("aria-expanded", String(!expanded));
+            target.hidden = expanded;
+        });
+    }
+    else {
+        li.appendChild(createTag("span", item.title, "u-paper-name"));
+    }
+    if (item.url) {
+        li.appendChild(document.createTextNode(" "));
+        const link = createTag("a", `${item.urlLabel ?? "論文・詳細"} ↗`, "u-detail-link");
+        link.href = item.url;
+        li.appendChild(link);
+    }
+    return summaryEl;
+}
 function renderPublicationList(container, categories = []) {
     for (const category of categories) {
         const wrapper = createTag("div", "", "research-category");
@@ -31,14 +78,7 @@ function renderPublicationList(container, categories = []) {
         for (const item of category.items || []) {
             const li = createTag("li");
             li.appendChild(createTag("span", item.authors, "u-author"));
-            if (item.url) {
-                const link = createTag("a", item.title, "u-paper-name");
-                link.href = item.url;
-                li.appendChild(link);
-            }
-            else {
-                li.appendChild(createTag("span", item.title, "u-paper-name"));
-            }
+            const summaryEl = appendTitle(li, item);
             li.appendChild(document.createElement("br"));
             const badgeLine = createTag("span");
             appendBadges(badgeLine, item.badges);
@@ -51,6 +91,8 @@ function renderPublicationList(container, categories = []) {
             }
             presentationLine.appendChild(createTag("span", `: ${item.where}`, "u-where"));
             li.appendChild(presentationLine);
+            if (summaryEl)
+                li.appendChild(summaryEl);
             ol.appendChild(li);
         }
         wrapper.appendChild(ol);

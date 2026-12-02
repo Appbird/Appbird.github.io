@@ -1,6 +1,7 @@
 type Badge = {
     className: string;
     text: string;
+    url?: string;
 };
 
 type Presentation = {
@@ -12,9 +13,11 @@ type PublicationItem = {
     authors: string;
     title: string;
     url?: string;
+    urlLabel?: string;
     badges: Badge[];
     presentations: Presentation[];
     where: string;
+    summary?: string[];
 };
 
 type PublicationCategory = {
@@ -72,7 +75,14 @@ function createTag<K extends keyof HTMLElementTagNameMap>(
 
 function appendBadges(line: HTMLElement, badges: Badge[] = []): void {
     for (const badge of badges) {
-        const badgeEl = createTag("span", badge.text, badge.className);
+        let badgeEl: HTMLElement;
+        if (badge.url) {
+            const a = createTag("a", badge.text, `${badge.className} u-badge-link`);
+            a.href = badge.url;
+            badgeEl = a;
+        } else {
+            badgeEl = createTag("span", badge.text, badge.className);
+        }
         line.appendChild(badgeEl);
         line.appendChild(document.createTextNode(" "));
     }
@@ -88,6 +98,53 @@ function appendPresentations(line: HTMLElement, presentations: Presentation[] = 
     });
 }
 
+let summaryIdCounter = 0;
+
+// タイトル（概要の開閉）と外部リンク（論文・詳細）を分けて描画する。
+// 概要が無い実績はタイトルを通常のテキストとして表示する。
+function appendTitle(li: HTMLElement, item: PublicationItem): HTMLElement | null {
+    const summary = item.summary ?? [];
+    let summaryEl: HTMLElement | null = null;
+
+    if (summary.length > 0) {
+        const id = `summary-${++summaryIdCounter}`;
+        const button = createTag("button", "", "u-paper-name u-summary-toggle");
+        button.type = "button";
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-controls", id);
+        const icon = createTag("span", "▸", "u-summary-icon");
+        icon.setAttribute("aria-hidden", "true");
+        button.appendChild(icon);
+        button.appendChild(document.createTextNode(item.title));
+        li.appendChild(button);
+
+        summaryEl = createTag("ul", "", "u-summary");
+        summaryEl.id = id;
+        summaryEl.hidden = true;
+        for (const line of summary) {
+            summaryEl.appendChild(createTag("li", line));
+        }
+
+        const target = summaryEl;
+        button.addEventListener("click", () => {
+            const expanded = button.getAttribute("aria-expanded") === "true";
+            button.setAttribute("aria-expanded", String(!expanded));
+            target.hidden = expanded;
+        });
+    } else {
+        li.appendChild(createTag("span", item.title, "u-paper-name"));
+    }
+
+    if (item.url) {
+        li.appendChild(document.createTextNode(" "));
+        const link = createTag("a", `${item.urlLabel ?? "論文・詳細"} ↗`, "u-detail-link");
+        link.href = item.url;
+        li.appendChild(link);
+    }
+
+    return summaryEl;
+}
+
 function renderPublicationList(container: HTMLElement, categories: PublicationCategory[] = []): void {
     for (const category of categories) {
         const wrapper = createTag("div", "", "research-category");
@@ -98,13 +155,7 @@ function renderPublicationList(container: HTMLElement, categories: PublicationCa
             const li = createTag("li");
             li.appendChild(createTag("span", item.authors, "u-author"));
 
-            if (item.url) {
-                const link = createTag("a", item.title, "u-paper-name");
-                link.href = item.url;
-                li.appendChild(link);
-            } else {
-                li.appendChild(createTag("span", item.title, "u-paper-name"));
-            }
+            const summaryEl = appendTitle(li, item);
 
             li.appendChild(document.createElement("br"));
 
@@ -120,6 +171,8 @@ function renderPublicationList(container: HTMLElement, categories: PublicationCa
             }
             presentationLine.appendChild(createTag("span", `: ${item.where}`, "u-where"));
             li.appendChild(presentationLine);
+
+            if (summaryEl) li.appendChild(summaryEl);
 
             ol.appendChild(li);
         }

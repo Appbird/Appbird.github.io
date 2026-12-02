@@ -113,7 +113,11 @@
       "required": ["className", "text"],
       "properties": {
         "className": { "type": "string" },
-        "text": { "type": "string" }
+        "text": { "type": "string" },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
       }
     },
     "publicationItem": {
@@ -127,6 +131,7 @@
           "type": "string",
           "format": "uri"
         },
+        "urlLabel": { "type": "string" },
         "badges": {
           "type": "array",
           "items": { "$ref": "#/$defs/badge" }
@@ -135,7 +140,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/badge" }
         },
-        "where": { "type": "string" }
+        "where": { "type": "string" },
+        "summary": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
       }
     },
     "publicationCategory": {
