@@ -80,10 +80,12 @@ function renderPublicationList(container, categories = []) {
             li.appendChild(createTag("span", item.authors, "u-author"));
             const summaryEl = appendTitle(li, item);
             li.appendChild(document.createElement("br"));
-            const badgeLine = createTag("span");
-            appendBadges(badgeLine, item.badges);
-            li.appendChild(badgeLine);
-            li.appendChild(document.createElement("br"));
+            if (item.badges.length > 0) {
+                const badgeLine = createTag("span");
+                appendBadges(badgeLine, item.badges);
+                li.appendChild(badgeLine);
+                li.appendChild(document.createElement("br"));
+            }
             const presentationLine = createTag("span");
             appendPresentations(presentationLine, item.presentations);
             if (item.presentations.length > 0) {

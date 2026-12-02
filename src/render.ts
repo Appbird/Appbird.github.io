@@ -159,10 +159,13 @@ function renderPublicationList(container: HTMLElement, categories: PublicationCa
 
             li.appendChild(document.createElement("br"));
 
-            const badgeLine = createTag("span");
-            appendBadges(badgeLine, item.badges);
-            li.appendChild(badgeLine);
-            li.appendChild(document.createElement("br"));
+            // バッジが無い実績では空行を作らない
+            if (item.badges.length > 0) {
+                const badgeLine = createTag("span");
+                appendBadges(badgeLine, item.badges);
+                li.appendChild(badgeLine);
+                li.appendChild(document.createElement("br"));
+            }
 
             const presentationLine = createTag("span");
             appendPresentations(presentationLine, item.presentations);
